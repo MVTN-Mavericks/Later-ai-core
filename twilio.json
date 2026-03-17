@@ -1,0 +1,178 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "from": "+14155238886",
+        "to": "+917619309110",
+        "toWhatsapp": true,
+        "message": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        736,
+        0
+      ],
+      "id": "7aa76282-8e66-44cf-a5ec-678963d5b4e4",
+      "name": "Send an SMS/MMS/WhatsApp message",
+      "credentials": {
+        "twilioApi": {
+          "id": "D60K29ZjSgVkklNJ",
+          "name": "Twilio account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.Body }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a helpful College Assistant. Your job is to read student messages and identify if they are mentioning a 'Notice' (like an exam, holiday, or event) or just asking a general question. If it is a notice, clearly state the Event and the Date. Keep your response brief and friendly"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        240,
+        0
+      ],
+      "id": "57d4ea0c-a4f7-4eb5-8977-7852655b6d5f",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        544,
+        -48
+      ],
+      "id": "1c68c65c-b5d5-4436-bce5-856bb94b1b9e",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "ZY8lfQ1q08TJm4ol",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "Student",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "Phone",
+              "fieldValue": "={{ $('Webhook').item.json.body.From }}"
+            },
+            {
+              "fieldId": "Email",
+              "fieldValue": "={{ $('Webhook').item.json.body.ProfileName }}"
+            },
+            {
+              "fieldId": "skill_tag",
+              "fieldValue": "={{ $json.text }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        560,
+        96
+      ],
+      "id": "c428c0fd-c805-4a77-904c-cf97469374bc",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "4TklZmeVfVnVK1IA",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "461839bd-fbf6-47e1-92bc-f58309e0189d",
+      "name": "Webhook",
+      "webhookId": "c0994572-3f45-45eb-8762-eaa2a4930ac3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send an SMS/MMS/WhatsApp message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1
+  },
+  "versionId": "ef86c96a-363d-44bc-8ac9-55cb3b2f6703",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d5284a06a2c1cca71b70c1a7dc2230372e976c0fca0948d8a30ebb7e7c507566"
+  },
+  "id": "z7Uy8yBrEsyBpNB8",
+  "tags": []
+}
